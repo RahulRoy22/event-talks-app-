@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Tracker & Tweet Composer</title>
+    <!-- Google Fonts: Plus Jakarta Sans for Headers, Inter for Body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation (sleek icon bar) -->
+        <aside class="app-sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-database logo-icon"></i>
+                <span class="logo-text">BQ Tracker</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" title="Release Notes"><i class="fa-solid fa-list-check"></i></a>
+                <a href="https://cloud.google.com/bigquery/docs/release-notes" target="_blank" class="nav-item" title="Official Docs"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="theme-toggle" class="theme-btn" title="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+            </div>
+        </aside>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Feed Section -->
+            <section class="feed-section">
+                <header class="feed-header">
+                    <div class="header-info">
+                        <span class="badge">Google Cloud</span>
+                        <h1>BigQuery Release Notes</h1>
+                        <p class="subtitle">Track updates and share features directly to X/Twitter</p>
+                    </div>
+                    
+                    <div class="header-actions">
+                        <div class="sync-status">
+                            <span class="status-dot"></span>
+                            <span id="last-updated-text">Checking...</span>
+                        </div>
+                        <button id="refresh-btn" class="btn btn-primary">
+                            <i id="refresh-icon" class="fa-solid fa-rotate-right"></i>
+                            <span id="refresh-text">Refresh</span>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Loading State -->
+                <div id="loading-state" class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Fetching BigQuery release notes...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="error-state" class="error-state hidden">
+                    <i class="fa-solid fa-circle-exclamation error-icon"></i>
+                    <h3>Failed to load release notes</h3>
+                    <p id="error-message">Unknown error occurred</p>
+                    <button id="retry-btn" class="btn btn-secondary">Try Again</button>
+                </div>
+
+                <!-- Timeline / Updates List -->
+                <div id="timeline-container" class="timeline-container hidden">
+                    <!-- Dynamic updates inserted here -->
+                </div>
+            </section>
+
+            <!-- Tweet Composer Section -->
+            <section class="composer-section">
+                <div class="composer-sticky">
+                    <div class="composer-header">
+                        <h2>Tweet Composer</h2>
+                        <p>Select any release note on the left to customize a tweet.</p>
+                    </div>
+
+                    <!-- No Selection Placeholder -->
+                    <div id="composer-placeholder" class="composer-placeholder">
+                        <div class="placeholder-icon-wrapper">
+                            <i class="fa-brands fa-x-twitter"></i>
+                        </div>
+                        <h3>No update selected</h3>
+                        <p>Click on any release note in the timeline to draft a tweet about it.</p>
+                    </div>
+
+                    <!-- Active Composer -->
+                    <div id="composer-active" class="composer-active hidden">
+                        <!-- Preview Card -->
+                        <div class="tweet-preview-card">
+                            <div class="tweet-preview-header">
+                                <div class="avatar">
+                                    <i class="fa-solid fa-user"></i>
+                                </div>
+                                <div class="user-details">
+                                    <span class="display-name">You</span>
+                                    <span class="handle">@your_handle</span>
+                                </div>
+                                <i class="fa-brands fa-x-twitter twitter-card-logo"></i>
+                            </div>
+
+                            <div class="tweet-preview-body">
+                                <textarea id="tweet-textarea" placeholder="What's happening?" rows="5"></textarea>
+                            </div>
+
+                            <!-- Image/Link Card Preview -->
+                            <div class="link-preview-card">
+                                <div class="link-preview-image">
+                                    <i class="fa-solid fa-database"></i>
+                                    <div class="cloud-brand">Google Cloud</div>
+                                </div>
+                                <div class="link-preview-info">
+                                    <span id="link-preview-domain">docs.cloud.google.com</span>
+                                    <h4 id="link-preview-title">BigQuery Release Notes</h4>
+                                    <p id="link-preview-desc">Official release notes and feature updates for BigQuery.</p>
+                                </div>
+                            </div>
+
+                            <div class="tweet-preview-footer">
+                                <div class="character-counter-wrapper">
+                                    <svg class="progress-ring" width="30" height="30">
+                                        <circle class="progress-ring__circle-bg" stroke="#e1e8ed" stroke-width="2" fill="transparent" r="12" cx="15" cy="15"/>
+                                        <circle id="progress-ring-circle" class="progress-ring__circle" stroke="#1d9bf0" stroke-width="3" fill="transparent" r="12" cx="15" cy="15"/>
+                                    </svg>
+                                    <span id="char-count">280</span>
+                                </div>
+                                <button id="tweet-submit-btn" class="btn btn-twitter">
+                                    <i class="fa-brands fa-x-twitter"></i>
+                                    <span>Tweet</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Composer Helpers -->
+                        <div class="composer-helpers">
+                            <h4>Presets</h4>
+                            <div class="helper-tags">
+                                <button class="preset-btn" data-preset="punchy">⚡ Punchy</button>
+                                <button class="preset-btn" data-preset="detailed">📝 Detailed</button>
+                                <button class="preset-btn" data-preset="formal">💼 Professional</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
